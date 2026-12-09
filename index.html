@@ -1,1 +1,189 @@
-<!doctype html><title>Sonder</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonder — your phone as the laptop's webcam and speaker</title>
+<meta name="description" content="Sonder turns an Android phone into a webcam and a speaker for a Windows laptop. Pair with a QR code; video-call apps see one camera called Sonder.">
+<meta name="theme-color" content="#f4f4f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%2314141a'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Ccircle cx='47' cy='17' r='6' fill='%23e5383b'/%3E%3C/svg%3E">
+<style>
+/* The desktop window's colors (desktop/ui/style.css). */
+:root{--bg:#f4f4f6;--card:#fff;--ink:#14141a;--ink-2:#44444f;--muted:#8a8a96;--line:#ececf0;--accent:#e5383b;--accent-soft:#fdeaea;--ok:#1f9d55;--ok-soft:#e6f6ec;--r:20px;--font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1{font-size:clamp(40px,6.4vw,72px);font-weight:600;letter-spacing:-.035em;line-height:1.02}
+h2{font-size:clamp(30px,4vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1.08}
+h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+h1 span,h2 span{color:var(--accent)}
+.muted{color:var(--muted)}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.nav{display:flex;gap:4px}
+.nav a{padding:8px 16px;border-radius:999px;color:var(--ink-2);font-size:15px;text-decoration:none}
+.nav a:hover{background:var(--card);color:var(--ink)}
+@media(max-width:720px){.nav{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;font:500 15px/1 var(--font);text-decoration:none;white-space:nowrap}
+.btn:hover{background:#000}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,.nav a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{padding-top:72px;padding-bottom:56px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero p.lead{margin:22px 0 30px;font-size:19px;color:var(--ink-2);max-width:540px}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero>*{min-width:0}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:40px}}
+.card{background:var(--card);border-radius:var(--r);padding:26px;box-shadow:0 1px 2px rgba(20,20,26,.04)}
+/* A drawing of the desktop window, made with the same parts as the app. */
+.mock{padding:0;overflow:hidden}
+.mock .bar{display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.mock .bar b{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.mock .body{display:grid;grid-template-columns:120px 1fr;min-height:300px}
+.mock .side{padding:14px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:13px}
+.mock .side span{padding:7px 10px;border-radius:10px;color:var(--ink-2)}
+.mock .side span.on{background:var(--ink);color:#fff}
+.mock .main{padding:16px;background:var(--bg);display:grid;gap:12px}
+.mock .air{position:relative;aspect-ratio:16/9;border-radius:14px;background:linear-gradient(135deg,#3b3b48,#14141a);overflow:hidden}
+.mock .air::after{content:"";position:absolute;inset:22% 34% 0;border-radius:50% 50% 0 0;background:#5a5a68}
+.mock .air em{position:absolute;top:10px;left:10px;z-index:1;padding:3px 9px;border-radius:999px;background:var(--accent);color:#fff;font:600 11px/1.4 var(--font);font-style:normal}
+.mock .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mock .row div{height:52px;border-radius:12px;background:var(--card)}
+section{padding:56px 0}
+.head{max-width:640px;margin-bottom:30px}
+.head p{margin-top:12px;color:var(--ink-2);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.feat .well{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent);margin-bottom:16px}
+.feat p{margin-top:8px;color:var(--ink-2);font-size:15px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.steps .card::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;margin-bottom:14px;border-radius:50%;background:var(--ink);color:#fff;font-weight:600}
+.steps p{margin-top:6px;color:var(--ink-2);font-size:15px}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.dev{display:flex;flex-direction:column;gap:10px}
+.dev .well{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--bg)}
+.dev .req{color:var(--ink-2);font-size:15px;flex:1}
+.dev .meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dev .you{display:none;align-self:flex-start;padding:3px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-size:12px;font-weight:600}
+.dev.mine .you{display:inline-block}
+.dev .btn{margin-top:6px}
+.note{display:flex;gap:12px;margin-top:16px;padding:16px 20px;border-radius:16px;background:var(--accent-soft);color:#8a1c1e;font-size:15px}
+details{margin-top:12px;background:var(--card);border-radius:16px}
+summary{padding:16px 20px;font-weight:600;cursor:pointer}
+details .body{padding:0 20px 18px 40px;color:var(--ink-2);font-size:15px}
+details li+li{margin-top:6px}
+code{font:13px/1.4 Consolas,ui-monospace,monospace;background:var(--bg);padding:2px 6px;border-radius:6px;word-break:break-all}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{padding-right:16px;white-space:nowrap}
+footer{padding:40px 0 56px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v7h-4M14 18v3"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top">Sonder<i></i></a>
+  <nav class="nav" aria-label="Sections"><a href="#features">Features</a><a href="#how">How it works</a><a href="#download">Download</a></nav>
+  <a class="btn" href="#download">Download</a>
+</div></header>
+
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <span class="eyebrow">For Windows and Android</span>
+    <h1>Your phone is the laptop's <span>webcam</span> and speaker.</h1>
+    <p class="lead">Sonder turns an Android phone into a camera that every video-call app sees, and plays the laptop's sound on the phone. Pair once with a QR code; no address to type, no cable.</p>
+    <div class="cta"><a class="btn" href="#download"><svg class="ico"><use href="#i-download"/></svg>Download Sonder</a><a class="btn ghost" href="#how">How it works</a></div>
+  </div>
+  <div class="card mock" role="img" aria-label="The Sonder window: a sidebar with Sources selected and a phone's camera on air">
+    <div class="bar"><b></b><b></b><b></b></div>
+    <div class="body">
+      <div class="side"><span class="on">Sources</span><span>Audio</span><span>Pair phone</span></div>
+      <div class="main"><div class="air"><em>On air</em></div><div class="row"><div></div><div></div><div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<section id="features"><div class="wrap">
+  <div class="head"><span class="eyebrow">Features</span><h2>One camera, <span>any source</span></h2><p>Video-call apps see one camera called Sonder. You choose what it shows from the laptop.</p></div>
+  <div class="grid">
+    <div class="card feat"><div class="well"><svg class="ico"><use href="#i-camera"/></svg></div><h3>Phone as webcam</h3><p>The back or front camera, up to 1920 × 1080 at 30 frames a second, with a live preview on the phone.</p></div>
+    <div class="card feat"><div class="well"><svg class="ico"><use href="#i-layers"/></svg></div><h3>Pictures and videos</h3><p>Put a phone, a picture or a looping video on air. Rotate, mirror, crop and trim each one, or view a phone full screen.</p></div>
+    <div class="card feat"><div class="well"><svg class="ico"><use href="#i-speaker"/></svg></div><h3>Laptop sound on the phone</h3><p>Everything the laptop plays can also play on a phone's speaker, with its own volume.</p></div>
+    <div class="card feat"><div class="well"><svg class="ico"><use href="#i-qr"/></svg></div><h3>Pair with a QR code</h3><p>Scan the code on the laptop once. Next time, tap the laptop in the phone's list. Everything stays on your own network.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="head"><span class="eyebrow">How it works</span><h2>Ready in <span>three steps</span></h2></div>
+  <div class="steps">
+    <div class="card"><h3>Install both apps</h3><p>Sonder on the Windows laptop, and Sonder on the Android phone.</p></div>
+    <div class="card"><h3>Install the camera</h3><p>On the laptop, open <b>Sources</b>, select <b>Install camera</b> and answer <b>Yes</b> to Windows.</p></div>
+    <div class="card"><h3>Pair the phone</h3><p>Open <b>Pair phone</b> on the laptop, then tap <b>Scan QR code to connect</b> on the phone. Both must be on the same Wi-Fi, or the laptop on the phone's hotspot.</p></div>
+  </div>
+</div></section>
+
+<section id="download"><div class="wrap">
+  <div class="head"><span class="eyebrow">Download</span><h2>One app <span>per device</span></h2><p>Version 0.1.0, published 2026-12-09.</p></div>
+  <div class="dl">
+    <div class="card dev" data-os="windows">
+      <span class="you">Your device</span>
+      <div class="well"><svg class="ico"><use href="#i-laptop"/></svg></div>
+      <h3>Windows</h3>
+      <p class="req">Windows 10 or 11, 64-bit. Installs for your account only; video files play with the ffmpeg it carries.</p>
+      <p class="meta">Sonder-Windows-Setup.exe · 44.7 MB</p>
+      <a class="btn" href="https://github.com/samuelsihotang1/sonder-download/releases/latest/download/Sonder-Windows-Setup.exe"><svg class="ico"><use href="#i-download"/></svg>Download .exe</a>
+    </div>
+    <div class="card dev" data-os="android">
+      <span class="you">Your device</span>
+      <div class="well"><svg class="ico"><use href="#i-phone"/></svg></div>
+      <h3>Android</h3>
+      <p class="req">Android 8 or later, with a camera.</p>
+      <p class="meta">Sonder-Android.apk · 3.6 MB</p>
+      <a class="btn" href="https://github.com/samuelsihotang1/sonder-download/releases/latest/download/Sonder-Android.apk"><svg class="ico"><use href="#i-download"/></svg>Download .apk</a>
+    </div>
+  </div>
+
+  <div class="note"><svg class="ico"><use href="#i-alert"/></svg><p><b>Not signed by a paid developer account yet.</b> Windows and Android each ask once before they open Sonder; the steps below get past that.</p></div>
+
+  <details><summary>Install on Windows</summary><div class="body"><ol>
+    <li>Run <code>Sonder-Windows-Setup.exe</code>.</li>
+    <li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>.</li>
+    <li>Open Sonder from the Start menu. On <b>Sources</b>, select <b>Install camera</b> and answer <b>Yes</b>.</li>
+  </ol></div></details>
+  <details><summary>Install on Android</summary><div class="body"><ol>
+    <li>Open this page in the phone's browser and download <code>Sonder-Android.apk</code>, then open it.</li>
+    <li>When Android asks, allow your browser to install unknown apps.</li>
+    <li>Open Sonder and allow the camera and notifications.</li>
+  </ol></div></details>
+  <details><summary>Check a download (SHA-256)</summary><div class="body">
+    <p>Run <code>certutil -hashfile &lt;file&gt; SHA256</code> on Windows and compare:</p>
+    <table><tr><td>Sonder-Windows-Setup.exe</td><td><code>6520e5b0240c5a1f344b93e320336e3756effe5d2e29cb3c38ba25d0b1c69c87</code></td></tr><tr><td>Sonder-Android.apk</td><td><code>7c4f6e4aad960d7d28d33577a4a1b0b221f4a35803fe6bf6c2fadedd187c7478</code></td></tr></table>
+  </div></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">Sonder 0.1.0 · Video-call apps see one camera called Sonder.</div></footer>
+
+<script>
+// Marks the card for the visitor's own system.
+const os = /Android/i.test(navigator.userAgent) ? "android" : /Windows/i.test(navigator.userAgent) ? "windows" : "";
+if (os) document.querySelector(`.dev[data-os="${os}"]`).classList.add("mine");
+</script>
+</body>
+</html>
